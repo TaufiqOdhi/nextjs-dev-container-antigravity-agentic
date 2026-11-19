@@ -16,7 +16,7 @@ mkdir -p bin && cp $(which agy) ./bin/agy
 # 2. Create the .gemini config directory
 mkdir -p .gemini
 
-# 3. (Optional) Install Node dependencies on the host
+# 3. (Optional) Install dependencies for host tooling with Node.js 26 and npm 12
 npm install
 
 # 4. Build and start the container
@@ -28,6 +28,8 @@ docker exec -it nextjs-dev-container bash
 # 6. Start the task watcher (inside the container)
 bash /app/watcher/watcher.sh &
 ```
+
+To upgrade an existing container, run `docker compose build --pull` followed by `docker compose up -d`. In VS Code, run **Dev Containers: Rebuild Container**.
 
 ## How the Task Watcher Works
 
@@ -61,8 +63,9 @@ The watcher will pick it up, execute it via `agy`, and move the file to `tasks/d
 
 ## Tech Stack
 
-- **Runtime**: Node.js 20 (Debian Bookworm)
-- **Framework**: Next.js (App Router, TypeScript, Tailwind CSS)
+- Node.js 26 LTS and npm 12.2.3 on Debian 13 (Trixie)
+- Next.js 16 (App Router), React 19, and Tailwind CSS 4
+- TypeScript 6.0 and ESLint 10
 - **AI Agent**: Antigravity CLI (`agy`)
 - **Container**: Docker + Docker Compose
 - **Task Automation**: Bash watcher script with polling

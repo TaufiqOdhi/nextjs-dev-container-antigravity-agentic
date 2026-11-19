@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { useTasks, Task } from "@/hooks/useTasks";
+
+const subscribeToHydration = () => () => undefined;
 
 export default function Home() {
   const { currentTask, setCurrentTask, logs, addLog } = useAppStore();
   const { tasks, isLoading, isError, refresh } = useTasks();
   const [newLogText, setNewLogText] = useState("");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
 
   const handleAddTaskLog = (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +103,7 @@ export default function Home() {
                 placeholder="Log event..."
                 value={newLogText}
                 onChange={(e) => setNewLogText(e.target.value)}
-                className="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                className="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-hidden focus:border-indigo-500"
               />
               <button 
                 type="submit"
@@ -118,7 +120,7 @@ export default function Home() {
           <h3 className="text-lg font-medium text-slate-200">Docker Environment Status</h3>
           <div className="grid grid-cols-2 gap-4 text-sm font-mono">
             <div>
-              <span className="text-slate-500">Base Image:</span> <span className="text-indigo-400">node:20-bookworm</span>
+              <span className="text-slate-500">Base Image:</span> <span className="text-indigo-400">node:26-trixie</span>
             </div>
             <div>
               <span className="text-slate-500">Container User:</span> <span className="text-indigo-400">node (UID 1000)</span>

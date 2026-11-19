@@ -1,19 +1,21 @@
-FROM node:20-bookworm
+FROM node:26-trixie
 
 # Install dependencies including inotify-tools for the watcher
-RUN apt update && apt install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     openssh-client \
     curl \
     inotify-tools \
     && rm -rf /var/lib/apt/lists/*
 
+RUN npm install --global npm@12.2.3
+
 # Set working directory to /app
 WORKDIR /app
 
 # Copy package files and install dependencies (cached layer)
-COPY package.json package-lock.json* ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 # Create required directories with proper ownership
 RUN mkdir -p /home/node/.gemini /home/node/.ssh \
@@ -33,6 +35,6 @@ USER node
 # Expose Next.js default port
 EXPOSE 3000
 
-# Entrypoint handles npm install on boot, then runs the CMD
+# Refresh the workspace dependencies at startup, then run the CMD
 ENTRYPOINT ["bash", "/app/entrypoint.sh"]
 CMD ["sleep", "infinity"]

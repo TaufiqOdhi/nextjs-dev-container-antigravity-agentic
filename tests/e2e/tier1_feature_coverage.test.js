@@ -60,24 +60,15 @@ test('Tier 1: Feature Coverage', async (t) => {
   });
 
   await t.test('TC-T1-ENV-04: Next.js Tech Stack Check', () => {
-    // Scaffold basic package.json if it doesn't exist
     const hostPkgPath = path.join(APP_DIR, 'package.json');
-    if (!fs.existsSync(hostPkgPath)) {
-      const dummyPkg = {
-        dependencies: {
-          next: '^14.0.0',
-          tailwindcss: '^3.3.0',
-          zustand: '^4.4.0',
-          swr: '^2.2.0'
-        }
-      };
-      fs.writeFileSync(hostPkgPath, JSON.stringify(dummyPkg, null, 2));
+    if (E2E_MOCK && !fs.existsSync(hostPkgPath)) {
+      fs.copyFileSync(path.resolve(__dirname, '../../package.json'), hostPkgPath);
     }
     
     const output = execInContainer('cat /app/package.json');
     const pkg = JSON.parse(output);
     assert.ok(pkg.dependencies.next, 'Should contain next dependency');
-    assert.ok(pkg.dependencies.tailwindcss, 'Should contain tailwindcss dependency');
+    assert.ok(pkg.devDependencies?.tailwindcss || pkg.dependencies.tailwindcss, 'Should contain tailwindcss dependency');
     assert.ok(pkg.dependencies.zustand, 'Should contain zustand dependency');
     assert.ok(pkg.dependencies.swr, 'Should contain swr dependency');
   });

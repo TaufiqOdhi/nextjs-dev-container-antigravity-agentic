@@ -23,13 +23,11 @@ echo "Copied agy from: $AGY_PATH"
 echo "=== Step 2: Creating .gemini directory ==="
 mkdir -p .gemini
 
-echo "=== Step 3: Installing Node dependencies ==="
-npm install
+echo "=== Step 3: Building and starting Docker container ==="
+docker compose build --pull
+docker compose up -d
 
-echo "=== Step 4: Building and starting Docker container ==="
-docker compose up -d --build
-
-echo "=== Step 5: Waiting for container to be healthy ==="
+echo "=== Step 4: Waiting for container to be healthy ==="
 echo "Waiting for container to start..."
 sleep 5
 

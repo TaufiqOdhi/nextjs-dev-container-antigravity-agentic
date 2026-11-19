@@ -35,8 +35,8 @@ const mockStore = {
   nextjsDevServerRunning: true,
   envExists: true,
   commandOutputs: {
-    'node --version': 'v20.10.0',
-    'npm --version': '10.2.3',
+    'node --version': 'v26.13.1',
+    'npm --version': '12.2.3',
     'agy --version': 'Antigravity CLI v2.0.0 (mock)',
     'ps aux': 'node /app/watcher/watcher.js\nnode /app/node_modules/.bin/next dev',
     'cat /home/node/.gitconfig': '[user]\n\tname = Test User\n\temail = test@example.com',

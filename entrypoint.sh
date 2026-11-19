@@ -1,19 +1,25 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-# ---------------------------------------------------------------------------
-# Entrypoint: ensures node_modules are installed before running the CMD.
-# On first boot the named volume is empty, so npm install populates it.
-# On subsequent boots it only installs if package.json has changed.
-# ---------------------------------------------------------------------------
+cd /app
 
-MARKER="/app/node_modules/.package-json-hash"
-CURRENT_HASH="$(md5sum /app/package.json | awk '{print $1}')"
+# Reinstall when the bind-mounted dependencies were built for a different runtime
+# or when the package manifest or lockfile has changed.
+dependency_hash() {
+  {
+    sha256sum package.json package-lock.json &&
+      node -p '[process.version, process.platform, process.arch].join(" ")' &&
+      npm --version
+  } | sha256sum | cut -d ' ' -f 1
+}
 
-if [ ! -d "/app/node_modules" ] || [ ! -f "$MARKER" ] || [ "$CURRENT_HASH" != "$(cat "$MARKER" 2>/dev/null)" ]; then
+marker="node_modules/.dependency-hash"
+if [ ! -f "$marker" ] || [ "$(dependency_hash)" != "$(cat "$marker")" ]; then
   echo "[entrypoint] Installing/updating node_modules..."
-  npm install
-  echo "$CURRENT_HASH" > "$MARKER"
+  rm -f -- "$marker"
+  npm install --include=dev
+  npm ls --include=dev --depth=0 >/dev/null
+  dependency_hash > "$marker"
 else
   echo "[entrypoint] node_modules up to date, skipping npm install."
 fi
