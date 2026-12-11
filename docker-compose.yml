@@ -16,7 +16,7 @@ services:
       - ~/.ssh:/home/node/.ssh:ro
       - ./.gemini:/home/node/.gemini
       - ./.local:/home/node/.local
-      - ./.codex:/home/vscode/.codex
+      - ./.codex:/home/node/.codex
     working_dir: /app
     environment:
       - WATCHER_INTERVAL=5

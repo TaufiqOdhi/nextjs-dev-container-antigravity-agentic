@@ -6,6 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-client \
     curl \
     inotify-tools \
+    libxkbcommon0 \
+    bubblewrap \
     && rm -rf /var/lib/apt/lists/*
 
 RUN npm install --global npm@12.2.3
